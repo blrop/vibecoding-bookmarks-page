@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function Home() {
   const blocks = [
@@ -13,6 +13,23 @@ export default function Home() {
   ];
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpenMenuIndex(null);
+      }
+    };
+
+    if (openMenuIndex !== null) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openMenuIndex]);
 
   const handleEdit = (index: number) => {
     console.log(`Edit block ${index}`);
@@ -54,7 +71,10 @@ export default function Home() {
 
             {/* Context menu */}
             {openMenuIndex === index && (
-              <div className="absolute top-12 right-2 bg-white border-2 border-gray-800 rounded-lg shadow-lg overflow-hidden z-10">
+              <div
+                ref={menuRef}
+                className="absolute top-12 right-2 bg-white border-2 border-gray-800 rounded-lg shadow-lg overflow-hidden z-10"
+              >
                 <button
                   onClick={() => handleEdit(index)}
                   className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800"
