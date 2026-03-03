@@ -6,10 +6,24 @@ interface AddBlockDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onAdd: (blockText: string) => void;
+  initialValue?: string;
+  title?: string;
+  submitButtonText?: string;
 }
 
-export default function AddBlockDialog({ isOpen, onClose, onAdd }: AddBlockDialogProps) {
-  const [inputValue, setInputValue] = useState("");
+export default function AddBlockDialog({
+  isOpen,
+  onClose,
+  onAdd,
+  initialValue = "",
+  title = "Add New Block",
+  submitButtonText = "Add"
+}: AddBlockDialogProps) {
+  const [inputValue, setInputValue] = useState(initialValue);
+
+  useEffect(() => {
+    setInputValue(initialValue);
+  }, [initialValue, isOpen]);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -51,7 +65,7 @@ export default function AddBlockDialog({ isOpen, onClose, onAdd }: AddBlockDialo
         className="bg-white rounded-lg p-6 w-96 border-2 border-gray-800"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl font-semibold mb-4 text-gray-800">Add New Block</h2>
+        <h2 className="text-xl font-semibold mb-4 text-gray-800">{title}</h2>
         <input
           type="text"
           value={inputValue}
@@ -76,7 +90,7 @@ export default function AddBlockDialog({ isOpen, onClose, onAdd }: AddBlockDialo
             onClick={handleAdd}
             className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
-            Add
+            {submitButtonText}
           </button>
         </div>
       </div>

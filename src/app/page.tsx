@@ -16,6 +16,7 @@ export default function Home() {
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingBlock, setEditingBlock] = useState<{ index: number; text: string } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function Home() {
   }, [openMenuIndex]);
 
   const handleEdit = (index: number) => {
-    console.log(`Edit block ${index}`);
+    setEditingBlock({ index, text: blocks[index] });
     setOpenMenuIndex(null);
   };
 
@@ -50,6 +51,15 @@ export default function Home() {
     newBlocks.splice(blocks.length - 1, 0, blockText);
     setBlocks(newBlocks);
     setIsDialogOpen(false);
+  };
+
+  const handleSaveEdit = (blockText: string) => {
+    if (editingBlock !== null) {
+      const newBlocks = [...blocks];
+      newBlocks[editingBlock.index] = blockText;
+      setBlocks(newBlocks);
+      setEditingBlock(null);
+    }
   };
 
   return (
@@ -130,6 +140,14 @@ export default function Home() {
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
         onAdd={handleAddBlock}
+      />
+      <AddBlockDialog
+        isOpen={editingBlock !== null}
+        onClose={() => setEditingBlock(null)}
+        onAdd={handleSaveEdit}
+        initialValue={editingBlock?.text || ""}
+        title="Edit Block"
+        submitButtonText="Save"
       />
     </div>
   );
