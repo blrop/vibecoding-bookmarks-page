@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface AddBlockDialogProps {
   isOpen: boolean;
@@ -10,6 +10,23 @@ interface AddBlockDialogProps {
 
 export default function AddBlockDialog({ isOpen, onClose, onAdd }: AddBlockDialogProps) {
   const [inputValue, setInputValue] = useState("");
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        setInputValue("");
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("keydown", handleEscape);
+    }
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -26,8 +43,14 @@ export default function AddBlockDialog({ isOpen, onClose, onAdd }: AddBlockDialo
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-500/30 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-96 border-2 border-gray-800">
+    <div
+      className="fixed inset-0 bg-gray-500/30 flex items-center justify-center z-50"
+      onClick={handleCancel}
+    >
+      <div
+        className="bg-white rounded-lg p-6 w-96 border-2 border-gray-800"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 className="text-xl font-semibold mb-4 text-gray-800">Add New Block</h2>
         <input
           type="text"
