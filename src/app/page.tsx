@@ -68,9 +68,7 @@ export default function Home() {
         {blocks.map((text, index) => (
           <div
             key={index}
-            className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative ${
-              text === "plus" ? "cursor-pointer" : ""
-            }`}
+            className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer`}
             onClick={text === "plus" ? () => setIsDialogOpen(true) : undefined}
           >
             {text === "plus" ? (
@@ -120,13 +118,13 @@ export default function Home() {
               >
                 <button
                   onClick={() => handleEdit(index)}
-                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800"
+                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800 cursor-pointer"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => handleDelete(index)}
-                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800"
+                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800 cursor-pointer"
                 >
                   Delete
                 </button>
