@@ -67,16 +67,12 @@ export default function Home() {
     setDraggedIndex(index);
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
-  };
+    if (draggedIndex === null || draggedIndex === index) return;
 
-  const handleDrop = (e: React.DragEvent, dropIndex: number) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === dropIndex) return;
-
-    // Don't allow dropping on the plus block
-    if (blocks[dropIndex] === "plus") return;
+    // Don't allow dragging over the plus block
+    if (blocks[index] === "plus") return;
 
     const newBlocks = [...blocks];
     const draggedBlock = newBlocks[draggedIndex];
@@ -85,16 +81,14 @@ export default function Home() {
     newBlocks.splice(draggedIndex, 1);
 
     // Insert it at the new position
-    newBlocks.splice(dropIndex, 0, draggedBlock);
-
-    // Make sure plus block stays at the end
-    const plusIndex = newBlocks.indexOf("plus");
-    if (plusIndex !== -1 && plusIndex !== newBlocks.length - 1) {
-      newBlocks.splice(plusIndex, 1);
-      newBlocks.push("plus");
-    }
+    newBlocks.splice(index, 0, draggedBlock);
 
     setBlocks(newBlocks);
+    setDraggedIndex(index);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
     setDraggedIndex(null);
   };
 
@@ -110,8 +104,8 @@ export default function Home() {
             key={index}
             draggable={text !== "plus"}
             onDragStart={() => handleDragStart(index)}
-            onDragOver={(e) => handleDragOver(e)}
-            onDrop={(e) => handleDrop(e, index)}
+            onDragOver={(e) => handleDragOver(e, index)}
+            onDrop={(e) => handleDrop(e)}
             onDragEnd={handleDragEnd}
             className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer ${
               draggedIndex === index ? "opacity-50" : ""
