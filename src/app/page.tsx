@@ -17,6 +17,7 @@ export default function Home() {
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBlock, setEditingBlock] = useState<{ index: number; text: string } | null>(null);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,13 +63,59 @@ export default function Home() {
     }
   };
 
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === dropIndex) return;
+
+    // Don't allow dropping on the plus block
+    if (blocks[dropIndex] === "plus") return;
+
+    const newBlocks = [...blocks];
+    const draggedBlock = newBlocks[draggedIndex];
+
+    // Remove the dragged block from its original position
+    newBlocks.splice(draggedIndex, 1);
+
+    // Insert it at the new position
+    newBlocks.splice(dropIndex, 0, draggedBlock);
+
+    // Make sure plus block stays at the end
+    const plusIndex = newBlocks.indexOf("plus");
+    if (plusIndex !== -1 && plusIndex !== newBlocks.length - 1) {
+      newBlocks.splice(plusIndex, 1);
+      newBlocks.push("plus");
+    }
+
+    setBlocks(newBlocks);
+    setDraggedIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 p-8">
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-6 max-w-6xl mx-auto">
         {blocks.map((text, index) => (
           <div
             key={index}
-            className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer`}
+            draggable={text !== "plus"}
+            onDragStart={() => handleDragStart(index)}
+            onDragOver={(e) => handleDragOver(e)}
+            onDrop={(e) => handleDrop(e, index)}
+            onDragEnd={handleDragEnd}
+            className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer ${
+              draggedIndex === index ? "opacity-50" : ""
+            }`}
             onClick={text === "plus" ? () => setIsDialogOpen(true) : undefined}
           >
             {text === "plus" ? (
