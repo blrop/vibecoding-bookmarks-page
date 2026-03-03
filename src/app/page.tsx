@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 
 export default function Home() {
-  const blocks = [
+  const [blocks, setBlocks] = useState([
     "Block One",
     "Block Two",
     "Block Three",
@@ -11,9 +11,11 @@ export default function Home() {
     "Block Five",
     "Block Six",
     "plus"
-  ];
+  ]);
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [inputValue, setInputValue] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,13 +44,26 @@ export default function Home() {
     setOpenMenuIndex(null);
   };
 
+  const handleAddBlock = () => {
+    if (inputValue.trim()) {
+      const newBlocks = [...blocks];
+      newBlocks.splice(blocks.length - 1, 0, inputValue.trim());
+      setBlocks(newBlocks);
+      setInputValue("");
+      setIsDialogOpen(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 p-8">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
         {blocks.map((text, index) => (
           <div
             key={index}
-            className="aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative"
+            className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative ${
+              text === "plus" ? "cursor-pointer" : ""
+            }`}
+            onClick={text === "plus" ? () => setIsDialogOpen(true) : undefined}
           >
             {text === "plus" ? (
               <svg
@@ -112,6 +127,45 @@ export default function Home() {
           </div>
         ))}
       </div>
+
+      {/* Dialog */}
+      {isDialogOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-96 border-2 border-gray-800">
+            <h2 className="text-xl font-semibold mb-4 text-gray-800">Add New Block</h2>
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleAddBlock();
+                }
+              }}
+              placeholder="Enter block text"
+              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-gray-800"
+              autoFocus
+            />
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => {
+                  setIsDialogOpen(false);
+                  setInputValue("");
+                }}
+                className="px-4 py-2 border-2 border-gray-800 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAddBlock}
+                className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
