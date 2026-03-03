@@ -94,7 +94,7 @@ export default function Home() {
             {text !== "plus" && (
               <button
                 onClick={() => setOpenMenuIndex(openMenuIndex === index ? null : index)}
-                className="absolute top-2 right-2 p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                className="absolute top-2 right-2 p-2 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
               >
                 <svg
                   width="20"
