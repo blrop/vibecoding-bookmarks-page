@@ -9,7 +9,8 @@ export default function Home() {
     "Block Three",
     "Block Four",
     "Block Five",
-    "Block Six"
+    "Block Six",
+    "plus"
   ];
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
@@ -49,25 +50,44 @@ export default function Home() {
             key={index}
             className="aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative"
           >
-            <span className="text-xl font-medium text-gray-800">{text}</span>
-
-            {/* Dots menu button */}
-            <button
-              onClick={() => setOpenMenuIndex(openMenuIndex === index ? null : index)}
-              className="absolute top-2 right-2 p-2 hover:bg-gray-200 rounded-lg transition-colors"
-            >
+            {text === "plus" ? (
               <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
+                width="48"
+                height="48"
+                viewBox="0 0 48 48"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <circle cx="10" cy="4" r="1.5" fill="#1f2937" />
-                <circle cx="10" cy="10" r="1.5" fill="#1f2937" />
-                <circle cx="10" cy="16" r="1.5" fill="#1f2937" />
+                <path
+                  d="M24 10V38M10 24H38"
+                  stroke="#1f2937"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
               </svg>
-            </button>
+            ) : (
+              <span className="text-xl font-medium text-gray-800">{text}</span>
+            )}
+
+            {/* Dots menu button - only show for non-plus blocks */}
+            {text !== "plus" && (
+              <button
+                onClick={() => setOpenMenuIndex(openMenuIndex === index ? null : index)}
+                className="absolute top-2 right-2 p-2 hover:bg-gray-200 rounded-lg transition-colors"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle cx="10" cy="4" r="1.5" fill="#1f2937" />
+                  <circle cx="10" cy="10" r="1.5" fill="#1f2937" />
+                  <circle cx="10" cy="16" r="1.5" fill="#1f2937" />
+                </svg>
+              </button>
+            )}
 
             {/* Context menu */}
             {openMenuIndex === index && (
