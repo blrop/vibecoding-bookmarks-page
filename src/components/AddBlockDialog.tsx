@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 
 interface AddBlockDialogProps {
-  isOpen: boolean;
   onClose: () => void;
   onAdd: (blockText: string) => void;
   initialValue?: string;
@@ -12,7 +11,6 @@ interface AddBlockDialogProps {
 }
 
 export default function AddBlockDialog({
-  isOpen,
   onClose,
   onAdd,
   initialValue = "",
@@ -29,16 +27,12 @@ export default function AddBlockDialog({
       }
     };
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-    }
+    document.addEventListener("keydown", handleEscape);
 
     return () => {
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   const handleAdd = () => {
     if (inputValue.trim()) {
