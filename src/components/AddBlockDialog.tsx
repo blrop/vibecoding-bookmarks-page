@@ -22,10 +22,6 @@ export default function AddBlockDialog({
   const [inputValue, setInputValue] = useState(initialValue);
 
   useEffect(() => {
-    setInputValue(initialValue);
-  }, [initialValue, isOpen]);
-
-  useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();

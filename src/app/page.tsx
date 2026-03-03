@@ -137,11 +137,13 @@ export default function Home() {
       </div>
 
       <AddBlockDialog
+        key="add-dialog"
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
         onAdd={handleAddBlock}
       />
       <AddBlockDialog
+        key={`edit-dialog-${editingBlock?.index}`}
         isOpen={editingBlock !== null}
         onClose={() => setEditingBlock(null)}
         onAdd={handleSaveEdit}
