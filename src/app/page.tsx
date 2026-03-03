@@ -40,7 +40,8 @@ export default function Home() {
   };
 
   const handleDelete = (index: number) => {
-    console.log(`Delete block ${index}`);
+    const newBlocks = blocks.filter((_, i) => i !== index);
+    setBlocks(newBlocks);
     setOpenMenuIndex(null);
   };
 
