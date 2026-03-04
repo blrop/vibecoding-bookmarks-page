@@ -10,20 +10,26 @@ interface User {
   email: string;
 }
 
+interface Block {
+  title: string;
+  link: string;
+  isPlus?: boolean;
+}
+
 export default function Home() {
-  const [blocks, setBlocks] = useState([
-    "Block One",
-    "Block Two",
-    "Block Three",
-    "Block Four",
-    "Block Five",
-    "Block Six",
-    "plus"
+  const [blocks, setBlocks] = useState<Block[]>([
+    { title: "Block One", link: "#" },
+    { title: "Block Two", link: "#" },
+    { title: "Block Three", link: "#" },
+    { title: "Block Four", link: "#" },
+    { title: "Block Five", link: "#" },
+    { title: "Block Six", link: "#" },
+    { title: "", link: "", isPlus: true }
   ]);
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingBlock, setEditingBlock] = useState<{ index: number; text: string } | null>(null);
+  const [editingBlock, setEditingBlock] = useState<{ index: number; title: string; link: string } | null>(null);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -52,7 +58,8 @@ export default function Home() {
   }, [openMenuIndex]);
 
   const handleEdit = (index: number) => {
-    setEditingBlock({ index, text: blocks[index] });
+    const block = blocks[index];
+    setEditingBlock({ index, title: block.title, link: block.link });
     setOpenMenuIndex(null);
   };
 
@@ -62,17 +69,17 @@ export default function Home() {
     setOpenMenuIndex(null);
   };
 
-  const handleAddBlock = (blockText: string) => {
+  const handleAddBlock = (title: string, link: string) => {
     const newBlocks = [...blocks];
-    newBlocks.splice(blocks.length - 1, 0, blockText);
+    newBlocks.splice(blocks.length - 1, 0, { title, link });
     setBlocks(newBlocks);
     setIsDialogOpen(false);
   };
 
-  const handleSaveEdit = (blockText: string) => {
+  const handleSaveEdit = (title: string, link: string) => {
     if (editingBlock !== null) {
       const newBlocks = [...blocks];
-      newBlocks[editingBlock.index] = blockText;
+      newBlocks[editingBlock.index] = { title, link };
       setBlocks(newBlocks);
       setEditingBlock(null);
     }
@@ -87,7 +94,7 @@ export default function Home() {
     if (draggedIndex === null || draggedIndex === index) return;
 
     // Don't allow dragging over the plus block
-    if (blocks[index] === "plus") return;
+    if (blocks[index].isPlus) return;
 
     const newBlocks = [...blocks];
     const draggedBlock = newBlocks[draggedIndex];
@@ -141,20 +148,15 @@ export default function Home() {
         )}
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-6 max-w-6xl mx-auto">
-        {blocks.map((text, index) => (
-          <div
-            key={index}
-            draggable={text !== "plus"}
-            onDragStart={() => handleDragStart(index)}
-            onDragOver={(e) => handleDragOver(e, index)}
-            onDrop={(e) => handleDrop(e)}
-            onDragEnd={handleDragEnd}
-            className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer ${
-              draggedIndex === index ? "opacity-50" : ""
-            }`}
-            onClick={text === "plus" ? () => setIsDialogOpen(true) : undefined}
-          >
-            {text === "plus" ? (
+        {blocks.map((block, index) => {
+          const isPlusBlock = block.isPlus;
+
+          return isPlusBlock ? (
+            <div
+              key={index}
+              className="aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer"
+              onClick={() => setIsDialogOpen(true)}
+            >
               <svg
                 width="48"
                 height="48"
@@ -169,14 +171,28 @@ export default function Home() {
                   strokeLinecap="round"
                 />
               </svg>
-            ) : (
-              <span className="text-xl font-medium text-gray-800">{text}</span>
-            )}
+            </div>
+          ) : (
+            <a
+              key={index}
+              href={block.link}
+              draggable={true}
+              onDragStart={() => handleDragStart(index)}
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDrop={(e) => handleDrop(e)}
+              onDragEnd={handleDragEnd}
+              className={`aspect-square border-2 border-gray-800 rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-colors relative cursor-pointer ${
+                draggedIndex === index ? "opacity-50" : ""
+              }`}
+            >
+              <span className="text-xl font-medium text-gray-800">{block.title}</span>
 
-            {/* Dots menu button - only show for non-plus blocks */}
-            {text !== "plus" && (
+              {/* Dots menu button */}
               <button
-                onClick={() => setOpenMenuIndex(openMenuIndex === index ? null : index)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpenMenuIndex(openMenuIndex === index ? null : index);
+                }}
                 className="absolute top-2 right-2 p-2 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
               >
                 <svg
@@ -191,30 +207,36 @@ export default function Home() {
                   <circle cx="10" cy="16" r="1.5" fill="#1f2937" />
                 </svg>
               </button>
-            )}
 
-            {/* Context menu */}
-            {openMenuIndex === index && (
-              <div
-                ref={menuRef}
-                className="absolute top-12 right-2 bg-white border-2 border-gray-800 rounded-lg shadow-lg overflow-hidden z-10"
-              >
-                <button
-                  onClick={() => handleEdit(index)}
-                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800 cursor-pointer"
+              {/* Context menu */}
+              {openMenuIndex === index && (
+                <div
+                  ref={menuRef}
+                  className="absolute top-12 right-2 bg-white border-2 border-gray-800 rounded-lg shadow-lg overflow-hidden z-10"
                 >
-                  Edit
-                </button>
-                <button
-                  onClick={() => handleDelete(index)}
-                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800 cursor-pointer"
-                >
-                  Delete
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleEdit(index);
+                    }}
+                    className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800 cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleDelete(index);
+                    }}
+                    className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors text-gray-800 cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </a>
+          );
+        })}
       </div>
 
       {isDialogOpen && (
@@ -228,7 +250,8 @@ export default function Home() {
           key={editingBlock.index}
           onClose={() => setEditingBlock(null)}
           onAdd={handleSaveEdit}
-          initialValue={editingBlock.text}
+          initialTitle={editingBlock.title}
+          initialLink={editingBlock.link}
           title="Edit Block"
           submitButtonText="Save"
         />

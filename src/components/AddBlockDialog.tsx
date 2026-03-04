@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 
 interface AddBlockDialogProps {
   onClose: () => void;
-  onAdd: (blockText: string) => void;
-  initialValue?: string;
+  onAdd: (title: string, link: string) => void;
+  initialTitle?: string;
+  initialLink?: string;
   title?: string;
   submitButtonText?: string;
 }
@@ -13,17 +14,20 @@ interface AddBlockDialogProps {
 export default function AddBlockDialog({
   onClose,
   onAdd,
-  initialValue = "",
+  initialTitle = "",
+  initialLink = "",
   title = "Add New Block",
   submitButtonText = "Add"
 }: AddBlockDialogProps) {
-  const [inputValue, setInputValue] = useState(initialValue);
+  const [titleValue, setTitleValue] = useState(initialTitle);
+  const [linkValue, setLinkValue] = useState(initialLink);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
-        setInputValue("");
+        setTitleValue("");
+        setLinkValue("");
       }
     };
 
@@ -35,15 +39,17 @@ export default function AddBlockDialog({
   }, [onClose]);
 
   const handleAdd = () => {
-    if (inputValue.trim()) {
-      onAdd(inputValue.trim());
-      setInputValue("");
+    if (titleValue.trim() && linkValue.trim()) {
+      onAdd(titleValue.trim(), linkValue.trim());
+      setTitleValue("");
+      setLinkValue("");
     }
   };
 
   const handleCancel = () => {
     onClose();
-    setInputValue("");
+    setTitleValue("");
+    setLinkValue("");
   };
 
   return (
@@ -56,19 +62,45 @@ export default function AddBlockDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-xl font-semibold mb-4 text-gray-800">{title}</h2>
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              handleAdd();
-            }
-          }}
-          placeholder="Enter block text"
-          className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-gray-800"
-          autoFocus
-        />
+        <div className="space-y-4 mb-4">
+          <div>
+            <label htmlFor="title" className="block text-sm font-medium text-gray-800 mb-2">
+              Title
+            </label>
+            <input
+              id="title"
+              type="text"
+              value={titleValue}
+              onChange={(e) => setTitleValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleAdd();
+                }
+              }}
+              placeholder="Enter block title"
+              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-gray-800"
+              autoFocus
+            />
+          </div>
+          <div>
+            <label htmlFor="link" className="block text-sm font-medium text-gray-800 mb-2">
+              Link
+            </label>
+            <input
+              id="link"
+              type="text"
+              value={linkValue}
+              onChange={(e) => setLinkValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleAdd();
+                }
+              }}
+              placeholder="Enter link URL"
+              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-gray-800"
+            />
+          </div>
+        </div>
         <div className="flex gap-2 justify-end">
           <button
             onClick={handleCancel}
