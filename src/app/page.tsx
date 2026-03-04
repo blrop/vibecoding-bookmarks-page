@@ -11,6 +11,7 @@ interface User {
 }
 
 interface Block {
+  id?: number;
   title: string;
   link: string;
   isPlus?: boolean;
@@ -40,6 +41,7 @@ export default function Home() {
         .then(data => {
           if (data.success && data.links.length > 0) {
             const userBlocks = data.links.map((link: any) => ({
+              id: link.id,
               title: link.title,
               link: link.link,
             }));
@@ -74,10 +76,41 @@ export default function Home() {
     setOpenMenuIndex(null);
   };
 
-  const handleDelete = (index: number) => {
-    const newBlocks = blocks.filter((_, i) => i !== index);
-    setBlocks(newBlocks);
-    setOpenMenuIndex(null);
+  const handleDelete = async (index: number) => {
+    const block = blocks[index];
+
+    if (!user) {
+      alert("Please log in to delete blocks");
+      setOpenMenuIndex(null);
+      return;
+    }
+
+    if (!block.id) {
+      // If no id, just remove from UI (shouldn't happen normally)
+      const newBlocks = blocks.filter((_, i) => i !== index);
+      setBlocks(newBlocks);
+      setOpenMenuIndex(null);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/links?id=${block.id}&userId=${user.id}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const newBlocks = blocks.filter((_, i) => i !== index);
+        setBlocks(newBlocks);
+        setOpenMenuIndex(null);
+      } else {
+        alert(data.error || "Failed to delete block");
+      }
+    } catch (error) {
+      console.error("Error deleting block:", error);
+      alert("An error occurred while deleting the block");
+    }
   };
 
   const handleAddBlock = async (title: string, link: string) => {
@@ -100,7 +133,11 @@ export default function Home() {
 
       if (response.ok) {
         const newBlocks = [...blocks];
-        newBlocks.splice(blocks.length - 1, 0, { title, link });
+        newBlocks.splice(blocks.length - 1, 0, {
+          id: data.link.id,
+          title,
+          link
+        });
         setBlocks(newBlocks);
         setIsDialogOpen(false);
       } else {

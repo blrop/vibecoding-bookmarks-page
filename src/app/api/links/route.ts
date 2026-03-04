@@ -90,3 +90,56 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const linkId = searchParams.get('id');
+    const userId = searchParams.get('userId');
+
+    if (!linkId) {
+      return NextResponse.json(
+        { error: "Link ID is required" },
+        { status: 400 }
+      );
+    }
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: "User ID is required. Please log in." },
+        { status: 401 }
+      );
+    }
+
+    const db = getDb();
+
+    // Verify the link belongs to the user before deleting
+    const link = db.prepare(
+      'SELECT id FROM links WHERE id = ? AND user_id = ?'
+    ).get(linkId, userId);
+
+    if (!link) {
+      return NextResponse.json(
+        { error: "Link not found or you don't have permission to delete it" },
+        { status: 404 }
+      );
+    }
+
+    // Delete the link
+    db.prepare('DELETE FROM links WHERE id = ?').run(linkId);
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Link deleted successfully",
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Error deleting link:', error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
