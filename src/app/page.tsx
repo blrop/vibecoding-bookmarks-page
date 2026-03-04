@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import AddBlockDialog from "@/components/AddBlockDialog";
 
 export default function Home() {
@@ -98,6 +99,14 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-6xl mx-auto mb-8 flex justify-end">
+        <Link
+          href="/login"
+          className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors"
+        >
+          Login
+        </Link>
+      </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-6 max-w-6xl mx-auto">
         {blocks.map((text, index) => (
           <div
