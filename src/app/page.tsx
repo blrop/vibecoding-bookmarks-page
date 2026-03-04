@@ -104,6 +104,9 @@ export default function Home() {
         const newBlocks = blocks.filter((_, i) => i !== index);
         setBlocks(newBlocks);
         setOpenMenuIndex(null);
+
+        // Update positions after deletion
+        await saveBlockOrder(newBlocks);
       } else {
         alert(data.error || "Failed to delete block");
       }
@@ -182,13 +185,47 @@ export default function Home() {
     setDraggedIndex(index);
   };
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setDraggedIndex(null);
+
+    // Save the new order to the database
+    if (user) {
+      await saveBlockOrder();
+    }
   };
 
   const handleDragEnd = () => {
     setDraggedIndex(null);
+  };
+
+  const saveBlockOrder = async (blocksToSave?: Block[]) => {
+    if (!user) return;
+
+    try {
+      // Use provided blocks or current blocks state
+      const currentBlocks = blocksToSave || blocks;
+
+      // Get all non-plus block IDs in current order
+      const linkIds = currentBlocks
+        .filter(block => !block.isPlus && block.id)
+        .map(block => block.id);
+
+      const response = await fetch("/api/links/reorder", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ linkIds, userId: user.id }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        console.error("Failed to save order:", data.error);
+      }
+    } catch (error) {
+      console.error("Error saving block order:", error);
+    }
   };
 
   const handleLogout = () => {

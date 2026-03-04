@@ -25,9 +25,16 @@ export async function POST(request: NextRequest) {
     const db = getDb();
 
     try {
+      // Get the max position for this user and add 1
+      const maxPositionResult = db.prepare(
+        'SELECT COALESCE(MAX(position), -1) as maxPos FROM links WHERE user_id = ?'
+      ).get(userId) as { maxPos: number };
+
+      const newPosition = maxPositionResult.maxPos + 1;
+
       const result = db.prepare(
-        'INSERT INTO links (title, link, user_id) VALUES (?, ?, ?)'
-      ).run(title, link, userId);
+        'INSERT INTO links (title, link, user_id, position) VALUES (?, ?, ?, ?)'
+      ).run(title, link, userId, newPosition);
 
       return NextResponse.json(
         {
@@ -38,6 +45,7 @@ export async function POST(request: NextRequest) {
             title,
             link,
             user_id: userId,
+            position: newPosition,
           },
         },
         { status: 201 }
@@ -72,7 +80,7 @@ export async function GET(request: NextRequest) {
 
     const db = getDb();
     const links = db.prepare(
-      'SELECT id, title, link, created_at FROM links WHERE user_id = ? ORDER BY created_at DESC'
+      'SELECT id, title, link, position, created_at FROM links WHERE user_id = ? ORDER BY position ASC'
     ).all(userId);
 
     return NextResponse.json(
