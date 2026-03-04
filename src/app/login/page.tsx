@@ -29,8 +29,14 @@ export default function Login() {
 
       if (response.ok) {
         setSuccess(data.message);
+        // Store user info in localStorage
+        localStorage.setItem("user", JSON.stringify(data.user));
         setEmail("");
         setPassword("");
+        // Redirect to home page after 1 second
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 1000);
       } else {
         setError(data.error || "Login failed");
       }
