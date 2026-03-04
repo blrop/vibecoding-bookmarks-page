@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { getDb } from "@/lib/db";
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,28 +24,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: Add actual authentication logic here
-    // For now, just a simple mock check
-    if (email === "user@example.com" && password === "password123") {
+    // Query database for user
+    const db = getDb();
+    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email) as {
+      id: number;
+      username: string;
+      email: string;
+      password: string;
+      created_at: string;
+    } | undefined;
+
+    if (!user) {
       return NextResponse.json(
-        {
-          success: true,
-          message: "Login successful",
-          user: {
-            email,
-            name: "Test User",
-          },
-        },
-        { status: 200 }
+        { error: "Invalid email or password" },
+        { status: 401 }
       );
     }
 
-    // Invalid credentials
+    // Verify password
+    const passwordMatch = await bcrypt.compare(password, user.password);
+
+    if (!passwordMatch) {
+      return NextResponse.json(
+        { error: "Invalid email or password" },
+        { status: 401 }
+      );
+    }
+
+    // Login successful
     return NextResponse.json(
-      { error: "Invalid email or password" },
-      { status: 401 }
+      {
+        success: true,
+        message: "Login successful",
+        user: {
+          id: user.id,
+          username: user.username,
+          email: user.email,
+        },
+      },
+      { status: 200 }
     );
   } catch (error) {
+    console.error('Login error:', error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
