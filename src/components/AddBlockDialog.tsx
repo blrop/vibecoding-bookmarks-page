@@ -40,7 +40,14 @@ export default function AddBlockDialog({
 
   const handleAdd = () => {
     if (titleValue.trim() && linkValue.trim()) {
-      onAdd(titleValue.trim(), linkValue.trim());
+      let finalLink = linkValue.trim();
+
+      // Add https:// if no protocol is specified
+      if (!finalLink.startsWith('http://') && !finalLink.startsWith('https://')) {
+        finalLink = 'https://' + finalLink;
+      }
+
+      onAdd(titleValue.trim(), finalLink);
       setTitleValue("");
       setLinkValue("");
     }

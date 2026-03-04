@@ -18,13 +18,7 @@ interface Block {
 
 export default function Home() {
   const [blocks, setBlocks] = useState<Block[]>([
-    { title: "Block One", link: "#" },
-    { title: "Block Two", link: "#" },
-    { title: "Block Three", link: "#" },
-    { title: "Block Four", link: "#" },
-    { title: "Block Five", link: "#" },
-    { title: "Block Six", link: "#" },
-    { title: "", link: "", isPlus: true }
+    { title: "", link: "", isPlus: true },
   ]);
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
@@ -37,7 +31,24 @@ export default function Home() {
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+
+      // Load user's links from database
+      fetch(`/api/links?userId=${parsedUser.id}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.links.length > 0) {
+            const userBlocks = data.links.map((link: any) => ({
+              title: link.title,
+              link: link.link,
+            }));
+            setBlocks([...userBlocks, { title: "", link: "", isPlus: true }]);
+          }
+        })
+        .catch(error => {
+          console.error("Error loading links:", error);
+        });
     }
   }, []);
 
@@ -69,11 +80,36 @@ export default function Home() {
     setOpenMenuIndex(null);
   };
 
-  const handleAddBlock = (title: string, link: string) => {
-    const newBlocks = [...blocks];
-    newBlocks.splice(blocks.length - 1, 0, { title, link });
-    setBlocks(newBlocks);
-    setIsDialogOpen(false);
+  const handleAddBlock = async (title: string, link: string) => {
+    if (!user) {
+      alert("Please log in to add blocks");
+      setIsDialogOpen(false);
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/links", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, link, userId: user.id }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const newBlocks = [...blocks];
+        newBlocks.splice(blocks.length - 1, 0, { title, link });
+        setBlocks(newBlocks);
+        setIsDialogOpen(false);
+      } else {
+        alert(data.error || "Failed to add block");
+      }
+    } catch (error) {
+      console.error("Error adding block:", error);
+      alert("An error occurred while adding the block");
+    }
   };
 
   const handleSaveEdit = (title: string, link: string) => {
